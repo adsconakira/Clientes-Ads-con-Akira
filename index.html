@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: #e2e0d8;
+      --border2: #cccac0;
+      --text: #1a1916;
+      --text2: #6b6960;
+      --text3: #a8a69e;
+      --green: #2d6a4f;
+      --green-bg: #e8f5ee;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --blue: #1e3a5f;
+      --blue-bg: #dbeafe;
+      --red: #991b1b;
+      --red-bg: #fee2e2;
+      --gray-bg: #f0efe9;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .logo span { color: var(--text3); }
+    .sync-status {
+      font-size: 12px;
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* LAYOUT */
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* SUMMARY */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 2rem;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+    }
+    .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 8px; font-weight: 500; }
+    .metric-value { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.03em; }
+    .metric-value.green { color: var(--green); }
+    .metric-value.amber { color: #b45309; }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+    .tab {
+      padding: 8px 20px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      color: var(--text2);
+      transition: all 0.15s;
+    }
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* SECTION HEADER */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .section-title { font-size: 15px; font-weight: 500; color: var(--text2); }
+    .btn-add {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .btn-add:hover { background: var(--surface2); }
+
+    /* CLIENT CARDS */
+    .client-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+    .client-card:hover { border-color: var(--border2); }
+    .client-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .client-name { font-size: 15px; font-weight: 500; color: var(--text); }
+    .client-company { font-size: 13px; color: var(--text3); margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.02em;
+    }
+    .badge-activo { background: var(--green-bg); color: var(--green); }
+    .badge-pendiente { background: var(--amber-bg); color: var(--amber); }
+    .badge-pausado { background: var(--gray-bg); color: var(--text2); }
+    .badge-mensual { background: var(--blue-bg); color: var(--blue); }
+
+    .client-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 8px;
+    }
+    .detail-item { display: flex; align-items: center; gap: 5px; }
+    .detail-icon { font-size: 12px; }
+    .monto-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    .client-notes {
+      font-size: 12px;
+      color: var(--text3);
+      background: var(--surface2);
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .client-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-sm {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text2);
+      transition: all 0.15s;
+    }
+    .btn-sm:hover { background: var(--surface2); color: var(--text); }
+    .btn-sm.danger:hover { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+
+    /* EMPTY */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text3);
+      font-size: 14px;
+    }
+    .empty-icon { font-size: 32px; margin-bottom: 12px; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26,25,22,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      backdrop-filter: blur(2px);
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .btn-close {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-close:hover { background: var(--surface2); }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text2);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #6b6960;
+      box-shadow: 0 0 0 3px rgba(107,105,96,0.1);
+    }
+    .field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-cancel {
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border2);
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text2);
+    }
+    .btn-cancel:hover { background: var(--surface2); }
+    .btn-save {
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--text);
+      background: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      color: var(--surface);
+      transition: all 0.15s;
+    }
+    .btn-save:hover { background: #333; }
+
+    /* LOADING */
+    .loading { text-align: center; padding: 3rem; color: var(--text3); font-size: 14px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* SETUP SCREEN */
+    .setup-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 520px;
+      width: 100%;
+    }
+    .setup-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .setup-card p { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; line-height: 1.6; }
+    .step { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+    .step-num {
+      width: 24px; height: 24px; min-width: 24px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--surface);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-text { font-size: 13px; color: var(--text2); line-height: 1.5; padding-top: 3px; }
+    .step-text a { color: var(--text); font-weight: 500; }
+    .code-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      margin: 12px 0;
+      line-height: 1.7;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .setup-input { margin: 12px 0; }
+    .setup-input input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .setup-input input:focus { border-color: #6b6960; }
+    .btn-setup {
+      width: 100%;
+      padding: 11px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--text);
+      color: var(--surface);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-setup:hover { background: #333; }
+
+    @media (max-width: 600px) {
+      .header { padding: 0 1rem; }
+      .container { padding: 1.25rem 1rem; }
+      .fields-row { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SETUP SCREEN (shown when no Firebase config) -->
+<div id="setupScreen" style="display:none;">
+  <div class="setup-screen">
+    <div class="setup-card">
+      <h2>Configurar base de datos</h2>
+      <p>Necesitás conectar Firebase para que los datos se compartan con tu equipo. Solo hay que hacerlo una vez.</p>
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Entrá a <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> y creá un proyecto nuevo (podés llamarlo "mi-crm").</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">En el proyecto, hacé clic en <strong>Realtime Database</strong> → <strong>Crear base de datos</strong> → elegí la región más cercana → modo de prueba (test mode).</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Volvé al inicio del proyecto, hacé clic en el ícono <strong>&lt;/&gt;</strong> (Web), registrá la app, y copiá el bloque de configuración. Vas a ver algo así:</div>
+      </div>
+
+      <div class="code-block">const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "mi-crm.firebaseapp.com",
+  databaseURL: "https://mi-crm-default-rtdb...",
+  projectId: "mi-crm",
+  ...
+};</div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">Pegá el bloque completo de <strong>firebaseConfig</strong> acá abajo (solo el objeto con las llaves {}):</div>
+      </div>
+
+      <div class="setup-input">
+        <input type="text" id="configInput" placeholder='{ "apiKey": "AIza...", "databaseURL": "https://..." }' />
+      </div>
+
+      <button class="btn-setup" onclick="applyConfig()">Conectar y empezar</button>
+      <p style="font-size:12px; color:var(--text3); margin-top:12px; margin-bottom:0;">Los datos se guardan en tu propia cuenta de Firebase. Nadie más tiene acceso.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none;">
+  <header class="header">
+    <div class="logo">mi<span>crm</span></div>
+    <div class="sync-status">
+      <div class="sync-dot"></div>
+      <span id="syncText">Conectado</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="summary-grid" id="summaryGrid">
+      <div class="metric"><div class="metric-label">Ingresos mensualizados</div><div class="metric-value green" id="mTotalMens">$0</div></div>
+      <div class="metric"><div class="metric-label">Facturación proyectos</div><div class="metric-value amber" id="mTotalProy">$0</div></div>
+      <div class="metric"><div class="metric-label">Clientes mensualiz.</div><div class="metric-value" id="mCantMens">0</div></div>
+      <div class="metric"><div class="metric-label">Proyectos activos</div><div class="metric-value" id="mCantProy">0</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('proyectos')">Proyectos en progreso</button>
+      <button class="tab" onclick="setTab('mensualizados')">Clientes mensualizado</button>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title" id="sectionTitle">Proyectos en progreso</span>
+      <button class="btn-add" onclick="openModal()">+ Agregar cliente</button>
+    </div>
+
+    <div id="clientList"><div class="loading">Cargando...</div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" style="display:none;" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Nuevo cliente</span>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="fields-row">
+      <div class="field"><label>Nombre</label><input id="f-nombre" placeholder="Nombre completo"></div>
+      <div class="field"><label>Empresa</label><input id="f-empresa" placeholder="Empresa (opcional)"></div>
+    </div>
+    <div class="fields-row">
+      <div class="field"><label>Email</label><input id="f-email" type="email" placeholder="email@ejemplo.com"></div>
+      <div class="field"><label>Teléfono</label><input id="f-tel" placeholder="+54 9..."></div>
+    </div>
+    <div class="fields-row">
+      <div class="field"><label>Monto / facturación</label><input id="f-monto" type="number" placeholder="0"></div>
+      <div class="field"><label>Estado</label>
+        <select id="f-estado">
+          <option value="activo">Activo</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="pausado">Pausado</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Notas / comentarios</label><textarea id="f-notas" placeholder="Info adicional del proyecto..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveClient()">Guardar cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getDatabase, ref, onValue, push, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+  window._fb = { initializeApp, getDatabase, ref, onValue, push, set, remove };
+
+  let db = null;
+  let currentTab = 'proyectos';
+  let editingId = null;
+  let allData = { proyectos: {}, mensualizados: {} };
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyClBhpNXhc7Y4jnGtgM6t-RS59G78sbAlg",
+    authDomain: "ads-con-akira.firebaseapp.com",
+    databaseURL: "https://ads-con-akira-default-rtdb.firebaseio.com",
+    projectId: "ads-con-akira",
+    storageBucket: "ads-con-akira.firebasestorage.app",
+    messagingSenderId: "961871694267",
+    appId: "1:961871694267:web:60c028c166fd5c117f1c9e",
+    measurementId: "G-8YMCDVC63L"
+  };
+
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    listenData();
+  } catch(e) {
+    alert('Error al conectar con Firebase: ' + e.message);
+  }
+
+  function listenData() {
+    const dbRef = window._fb.ref(db, 'clientes');
+    onValue(dbRef, (snapshot) => {
+      allData = snapshot.val() || { proyectos: {}, mensualizados: {} };
+      if (!allData.proyectos) allData.proyectos = {};
+      if (!allData.mensualizados) allData.mensualizados = {};
+      render();
+      renderSummary();
+      document.getElementById('syncText').textContent = 'Sincronizado';
+    });
+  }
+
+  window.setTab = function(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'proyectos') || (i === 1 && tab === 'mensualizados'));
+    });
+    document.getElementById('sectionTitle').textContent =
+      tab === 'proyectos' ? 'Proyectos en progreso' : 'Clientes mensualizado';
+    render();
+  };
+
+  function render() {
+    const items = allData[currentTab] || {};
+    const list = Object.entries(items).map(([id, c]) => ({ id, ...c }));
+    const el = document.getElementById('clientList');
+    if (!list.length) {
+      el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div>No hay clientes en esta sección.<br>¡Agregá el primero con el botón de arriba!</div>`;
+      return;
+    }
+    el.innerHTML = list.map(c => {
+      const badge = currentTab === 'mensualizados'
+        ? `<span class="badge badge-mensual">Mensualizado</span>`
+        : `<span class="badge badge-${c.estado || 'activo'}">${capitalize(c.estado || 'activo')}</span>`;
+      const monto = c.monto ? `<span class="monto-tag">$${Number(c.monto).toLocaleString('es-AR')}</span>` : '';
+      const email = c.email ? `<span class="detail-item"><span class="detail-icon">✉</span>${c.email}</span>` : '';
+      const tel = c.tel ? `<span class="detail-item"><span class="detail-icon">☎</span>${c.tel}</span>` : '';
+      const notes = c.notas ? `<div class="client-notes">${c.notas}</div>` : '';
+      return `
+        <div class="client-card">
+          <div class="client-top">
+            <div>
+              <div class="client-name">${c.nombre || '—'}</div>
+              ${c.empresa ? `<div class="client-company">${c.empresa}</div>` : ''}
+            </div>
+            ${badge}
+          </div>
+          <div class="client-details">
+            ${email}${tel}${monto}
+          </div>
+          ${notes}
+          <div class="client-actions">
+            <button class="btn-sm" onclick="editClient('${c.id}')">Editar</button>
+            <button class="btn-sm danger" onclick="deleteClient('${c.id}')">Eliminar</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderSummary() {
+    const mens = Object.values(allData.mensualizados || {});
+    const proy = Object.values(allData.proyectos || {});
+    const totalMens = mens.reduce((a, c) => a + (Number(c.monto) || 0), 0);
+    const totalProy = proy.reduce((a, c) => a + (Number(c.monto) || 0), 0);
+    const activosProy = proy.filter(c => c.estado === 'activo').length;
+    document.getElementById('mTotalMens').textContent = '$' + totalMens.toLocaleString('es-AR');
+    document.getElementById('mTotalProy').textContent = '$' + totalProy.toLocaleString('es-AR');
+    document.getElementById('mCantMens').textContent = mens.length;
+    document.getElementById('mCantProy').textContent = activosProy;
+  }
+
+  window.openModal = function(id) {
+    editingId = id || null;
+    const c = id ? (allData[currentTab]?.[id] || null) : null;
+    document.getElementById('modalTitle').textContent = id ? 'Editar cliente' : 'Nuevo cliente';
+    document.getElementById('f-nombre').value = c?.nombre || '';
+    document.getElementById('f-empresa').value = c?.empresa || '';
+    document.getElementById('f-email').value = c?.email || '';
+    document.getElementById('f-tel').value = c?.tel || '';
+    document.getElementById('f-monto').value = c?.monto || '';
+    document.getElementById('f-estado').value = c?.estado || 'activo';
+    document.getElementById('f-notas').value = c?.notas || '';
+    document.getElementById('modalOverlay').style.display = 'flex';
+    setTimeout(() => document.getElementById('f-nombre').focus(), 50);
+  };
+
+  window.closeModal = function() {
+    document.getElementById('modalOverlay').style.display = 'none';
+    editingId = null;
+  };
+
+  window.overlayClick = function(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  };
+
+  window.saveClient = async function() {
+    const nombre = document.getElementById('f-nombre').value.trim();
+    if (!nombre) { showToast('El nombre es obligatorio'); return; }
+    const client = {
+      nombre,
+      empresa: document.getElementById('f-empresa').value.trim(),
+      email: document.getElementById('f-email').value.trim(),
+      tel: document.getElementById('f-tel').value.trim(),
+      monto: document.getElementById('f-monto').value || '0',
+      estado: document.getElementById('f-estado').value,
+      notas: document.getElementById('f-notas').value.trim(),
+      updatedAt: Date.now()
+    };
+    const path = editingId
+      ? `clientes/${currentTab}/${editingId}`
+      : `clientes/${currentTab}/${Date.now()}`;
+    await set(ref(db, path), client);
+    closeModal();
+    showToast(editingId ? 'Cliente actualizado' : 'Cliente guardado');
+  };
+
+  window.editClient = function(id) { openModal(id); };
+
+  window.deleteClient = async function(id) {
+    if (!confirm('¿Eliminar este cliente?')) return;
+    await remove(ref(db, `clientes/${currentTab}/${id}`));
+    showToast('Cliente eliminado');
+  };
+
+  function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
